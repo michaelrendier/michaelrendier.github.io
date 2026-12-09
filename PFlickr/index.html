@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PFlickr: Seattle, Then and Now</title>
+<link rel="icon" type="image/png" href="../assets/favicon.png">
+<!-- PFlickr: a before/after slider, plain HTML + CSS + JavaScript, no libraries, no network, no iframe.
+     Code: this file.  Data: pairs.js.  Images: img/.  Source: https://github.com/michaelrendier/michaelrendier.github.io/tree/main/PFlickr
+     URL options: #<pair id> opens that pair;  ?p=30 starts the divider at 30 %. -->
+<style>
+:root{--bg:#f4f6fb;--fg:#1b2033;--mut:#5a6483;--card:#fff;--line:#d9deee;--acc:#3b5bdb;--gold:#ffd700}
+@media(prefers-color-scheme:dark){:root{--bg:#0d1020;--fg:#e6e9f5;--mut:#98a2c3;--card:#161b33;--line:#2a3257;--acc:#8fa6ff}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,sans-serif}
+main{max-width:1100px;margin:0 auto;padding:18px 16px}a{color:var(--acc)}h1{margin:.2em 0 0}h2{margin:0 0 2px;font-size:20px}
+.sub{color:var(--mut)}.pair{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin:20px 0}
+.cmp{position:relative;width:100%;aspect-ratio:var(--ratio,3/2);overflow:hidden;border-radius:8px;background:#000;touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:ew-resize}
+.cmp img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
+.cmp .then{clip-path:inset(0 calc(100% - var(--p,50%)) 0 0)}
+.cmp .trace{object-fit:cover}.cmp .trace[hidden]{display:none}
+.bar{position:absolute;top:0;bottom:0;left:var(--p,50%);width:0;border-left:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.55);pointer-events:none}
+.bar::after{content:"\2194";position:absolute;top:50%;left:0;transform:translate(-50%,-50%);width:38px;height:38px;border-radius:50%;background:#fff;color:#000;font:700 20px/38px system-ui;text-align:center;box-shadow:0 0 0 2px rgba(0,0,0,.55)}
+.tag{position:absolute;top:10px;padding:2px 10px;border-radius:6px;background:var(--gold);color:#000;font:700 13px/1.6 system-ui;pointer-events:none}
+.tag.l{left:10px}.tag.r{right:10px}
+.miss{position:absolute;inset:auto 10px 10px 10px;background:#b3261e;color:#fff;padding:4px 10px;border-radius:6px;font-size:13px}
+input[type=range]{width:100%;margin:12px 0 2px;accent-color:var(--acc)}
+.row{display:flex;gap:14px;flex-wrap:wrap;align-items:center;justify-content:space-between;font-size:14px;color:var(--mut)}
+.ref{font-size:14px;color:var(--mut);margin-top:26px}
+</style><style id="ct-css">.ct-bar,.ct-foot{font:13px/1.5 system-ui,sans-serif;color:#c9d1ff;background:#151a33;padding:6px 16px;display:flex;gap:6px 18px;flex-wrap:wrap;align-items:center;justify-content:center}
+.ct-foot{margin-top:28px;padding:14px 16px;border-top:1px solid #2a3257;flex-direction:column;gap:4px;text-align:center}.ct-bar a,.ct-foot a{color:#9fb3ff;text-decoration:none}.ct-bar a:hover,.ct-foot a:hover{text-decoration:underline}
+.ct-bar b{color:#e6e9f5;font-weight:600}.ct-orcid{display:inline-block;width:14px;height:14px;border-radius:50%;background:#a6ce39;color:#fff;font:700 9px/14px sans-serif;text-align:center;margin-right:4px;vertical-align:-2px}.ct-sep{opacity:.4}</style></head><body><!--ct--><div class="ct-bar"><b>Michael Rendier</b><a href="mailto:the.wandering.god@gmail.com">✉ the.wandering.god@gmail.com</a><span class="ct-sep">·</span><a href="https://facebook.com/rendier" target="_blank" rel="noopener">Facebook</a><span class="ct-sep">·</span><a href="https://orcid.org/0009-0007-7239-6760" target="_blank" rel="noopener"><span class="ct-orcid">iD</span>ORCID 0009-0007-7239-6760</a></div>
+<main>
+<h1 id="series">PFlickr</h1>
+<p class="sub" id="blurb"></p>
+<div id="pairs"></div>
+<p class="ref"><b>Method.</b> Repeat photography (re-photography): the same scene from the same standpoint at two dates, so that what changed is what differs between the pictures. Klett, M., Manchester, E., Verburg, J., <i>Second View: The Rephotographic Survey Project</i>, University of New Mexico Press, 1984 (<a href="https://arthistoryunstuffed.com/rephotographic-survey-re-seeing-the-west/" target="_blank" rel="noopener">an account of the project</a>). A picture shows a place at one moment; it is not a measurement of the change.<br>
+<b>Source.</b> <a href="https://github.com/michaelrendier/michaelrendier.github.io/tree/main/PFlickr" target="_blank" rel="noopener">github.com/michaelrendier/michaelrendier.github.io/PFlickr</a> · <a href="../">all repositories and galleries</a></p>
+</main>
+<script src="pairs.js"></script>
+<script>
+(function(){
+  const D = window.PFLICKR, $ = id => document.getElementById(id);
+  const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+  const q = new URLSearchParams(location.search), start = Math.min(100, Math.max(0, parseFloat(q.get("p")) || 50));
+  $("series").textContent = "PFlickr: " + D.series; $("blurb").textContent = D.blurb; document.title = "PFlickr: " + D.series;
+  $("pairs").innerHTML = D.pairs.map((p, i) => {
+    const alt = p.alt || p.place;
+    return `<section class="pair" id="${esc(p.id)}"><h2>${esc(p.place)}</h2>
+<div class="sub">${esc(p.then.year)} &rarr; ${esc(p.now.year)}</div>
+<div class="cmp" style="${p.ratio ? "--ratio:" + esc(p.ratio) + ";" : ""}--p:${start}%">
+<img class="now" src="${esc(p.now.src)}" alt="${esc(alt)}, ${esc(p.now.year)}" decoding="async"${i ? " loading=\"lazy\"" : ""}>
+<img class="then" src="${esc(p.then.src)}" alt="${esc(alt)}, ${esc(p.then.year)}" decoding="async"${i ? " loading=\"lazy\"" : ""}>
+${p.trace ? `<img class="trace" src="${esc(p.trace)}" alt="" hidden>` : ""}
+<div class="bar"></div><span class="tag l">${esc(p.then.year)}</span><span class="tag r">${esc(p.now.year)}</span></div>
+<input type="range" min="0" max="100" step="0.1" value="${start}" aria-label="Divider position: ${esc(p.then.year)} on the left, ${esc(p.now.year)} on the right">
+<div class="row"><span>${esc(p.caption || "")}</span>${p.trace ? `<label><input type="checkbox" class="tr"> show the traced difference</label>` : ""}</div></section>`;
+  }).join("");
+  document.querySelectorAll(".pair").forEach(sec => {
+    const box = sec.querySelector(".cmp"), rng = sec.querySelector("input[type=range]");
+    const set = v => { v = Math.min(100, Math.max(0, v)); box.style.setProperty("--p", v + "%"); rng.value = v; };
+    const at = e => { const r = box.getBoundingClientRect(); set((e.clientX - r.left) / r.width * 100); };
+    let drag = false;
+    box.addEventListener("pointerdown", e => { drag = true; box.setPointerCapture(e.pointerId); at(e); });
+    box.addEventListener("pointermove", e => { if (drag) at(e); });
+    box.addEventListener("pointerup", () => drag = false); box.addEventListener("pointercancel", () => drag = false);
+    rng.addEventListener("input", () => set(parseFloat(rng.value)));
+    const tr = sec.querySelector(".tr"); if (tr) tr.addEventListener("change", () => sec.querySelector(".trace").hidden = !tr.checked);
+    sec.querySelectorAll(".cmp img").forEach(im => im.addEventListener("error", () => { const m = document.createElement("div"); m.className = "miss"; m.textContent = "image not found: " + im.getAttribute("src"); box.appendChild(m); }));
+  });
+  if (location.hash) { const t = document.getElementById(location.hash.slice(1)); if (t) t.scrollIntoView(); }
+})();
+</script><!--ct--><footer class="ct-foot"><div><b>Cody Michael Allison (Michael Rendier)</b></div><div><a href="mailto:the.wandering.god@gmail.com">✉ the.wandering.god@gmail.com</a><span class="ct-sep">·</span><a href="https://facebook.com/rendier" target="_blank" rel="noopener">Facebook</a><span class="ct-sep">·</span><a href="https://orcid.org/0009-0007-7239-6760" target="_blank" rel="noopener"><span class="ct-orcid">iD</span>ORCID 0009-0007-7239-6760</a></div><div>All repositories: <a href="https://github.com/michaelrendier" target="_blank" rel="noopener">github.com/michaelrendier</a> · <a href="https://michaelrendier.github.io/" target="_blank" rel="noopener">michaelrendier.github.io</a></div></footer></body></html>
