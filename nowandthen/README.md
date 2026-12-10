@@ -1,4 +1,4 @@
-# PFlickr
+# nowandthen (PFlickr)
 
 Before/after slider pages. Series: **Seattle: Then and Now**.
 
